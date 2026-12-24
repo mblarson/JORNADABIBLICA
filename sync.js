@@ -1,9 +1,9 @@
-import {empty,decode,change,merge,worldId} from './cloud-model.js'
+import {model,merge} from './cloud-model.js'
 // jsonb não preserva a ordem das chaves.
 const stable=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)
  ? Object.fromEntries(Object.keys(v).sort().map(key=>[key,v[key]])):v)
 const equal=(a,b)=>stable(a)===stable(b)
-export function remote(client,user){
+export function remote(client,user,worldId){
  const table=()=>client.from('jb_worlds')
  const filter=q=>q.eq('user_id',user.id).eq('world_id',worldId)
  const keys={user_id:user.id,world_id:worldId}
@@ -26,7 +26,8 @@ export function remote(client,user){
   }
  }
 }
-export function replica(api,cache,device,status,apply){
+export function replica(api,cache,device,status,apply,world){
+ const {empty,decode,change}=model(world)
  let doc=cache.load()||empty(),view=decode(doc),running=false,again=false,profile=false
  let timer
  function queue(){
@@ -39,14 +40,14 @@ export function replica(api,cache,device,status,apply){
   const next=decode(doc)
   if(!equal(view,next)){view=next;apply(structuredClone(next))}
  }
- async function sync(){
+ async function sync(seed){
   if(running){again=true;return}
   running=true
   status('Sincronizando…')
   try{
    if(!profile){await api.profile();profile=true}
    for(let attempt=0;attempt<5;attempt++){
-    const row=await api.get()
+    const row=attempt===0&&seed!==undefined?seed:await api.get()
     const server=merge(empty(),row||empty())
     accept(server)
     const snapshot=doc

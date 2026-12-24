@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test cloud.test.js",
+    "test": "node --test *.test.js",
     "dev": "vite",
     "build": "vite build"
   },

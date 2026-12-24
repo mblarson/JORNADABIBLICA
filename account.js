@@ -1,3 +1,4 @@
+import {worlds} from './library.js'
 import {createClient} from '@supabase/supabase-js'
 import {replica,remote} from './sync.js'
 import {localStore} from './storage.js'
@@ -13,12 +14,13 @@ function configured(){
  try{return new URL(url).origin===url.replace(/\/$/,'')}catch{return false}
 }
 export async function account(apply){
+ const guests=worlds.map(w=>w.i?localStore(w.id,warn):guest)
  const dialog=$('#account')
  $('#player').onclick=()=>dialog.showModal()
  $('#dismiss').onclick=()=>dialog.close()
  if(!configured()){
   status('Modo local · Supabase não configurado')
-  return guest
+  return guests
  }
  const client=createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}})
  const returning=new URLSearchParams(location.search).has('code')
@@ -81,7 +83,7 @@ export async function account(apply){
    if(!dialog.open)dialog.showModal()
    login.click()
   }
-  return guest
+  return guests
  }
  $('#identity').textContent=user.email||user.id
  $('#logout').hidden=false
@@ -91,18 +93,42 @@ export async function account(apply){
    if(error)throw error
   }catch{status('Não foi possível sair. Reconecte e tente novamente.')}
  }
- const cache=localStore('cloud:'+new URL(url).host+':'+user.id+':origens',warn)
- const store=replica(remote(client,user),cache,crypto.randomUUID(),status,value=>{if(active)apply(value)})
- const sync=()=>{if(active)store.sync()}
- const imported=localStore('import:'+cache.key,warn)
- const local=guest.load()
- if(local&&imported.load()!==JSON.stringify(local)&&(local.read.length||local.rewards.length||local.unlocked)){
+ const caches=worlds.map(w=>localStore('cloud:'+new URL(url).host+':'+user.id+':'+(w.i?w.id:'origens'),warn))
+ const notices=[]
+ let profiled=false
+ const stores=worlds.map((w,i)=>{
+  const api=remote(client,user,w.id)
+  const create=api.profile
+  api.profile=async()=>{if(!profiled){await create();profiled=true}}
+  return replica(api,caches[i],crypto.randomUUID(),msg=>{
+   notices[i]=msg
+   status(notices.find(n=>n.includes('pendente'))||notices.find(n=>n!=='Sincronizado')||msg)
+  },value=>{if(active)apply(value,i)},w)
+ })
+ const sync=async()=>{
+  if(!active)return
+  try{
+   const {data,error}=await client.from('jb_worlds').select('*').eq('user_id',user.id)
+   if(error)throw error
+   for(const [i,w] of worlds.entries()){
+    if(!active)return
+    const row=data.find(r=>r.world_id===w.id)
+    if(!i||row||caches[i].load()||stores[i-1].load().rewards.includes(worlds[i-1].seal))
+     await stores[i].sync(row||null)
+   }
+  }catch{status('Sincronização pendente')}
+ }
+ const local=guests.map(g=>g.load())
+ const imported=localStore('import-all:'+caches[0].key,warn)
+ if(local.some(x=>x&&(x.read.length||x.rewards.length||x.unlocked))&&imported.load()!==JSON.stringify(local)){
   $('#import').hidden=false
   if(returning&&!dialog.open)dialog.showModal()
-  $('#import').onclick=()=>{
+  $('#import').onclick=async()=>{
    if(!active)return
-   store.importGuest(local)
-   if(cache.load())imported.save(JSON.stringify(local))
+   await sync()
+   if(!active)return
+   local.forEach((x,i)=>{if(x)stores[i].importGuest(x)})
+   imported.save(JSON.stringify(local))
    $('#import').hidden=true
    sync()
   }
@@ -113,9 +139,10 @@ export async function account(apply){
  window.addEventListener('offline',()=>status('Offline · sincronização pendente'))
  window.addEventListener('focus',sync)
  window.addEventListener('storage',e=>{
-  if(active&&e.key===cache.key&&e.newValue)store.receive(JSON.parse(e.newValue))
+  const i=caches.findIndex(c=>c.key===e.key)
+  if(active&&i>=0&&e.newValue)stores[i].receive(JSON.parse(e.newValue))
  })
  setInterval(()=>{if(!document.hidden)sync()},15000)
  setTimeout(sync,0)
- return store
+ return stores
 }
