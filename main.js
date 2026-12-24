@@ -82,6 +82,7 @@ function hud(){
  $('#medal').hidden=overview||!earnedWorld(wi)
  $('#reset').hidden=overview
  $('#atlas').textContent=overview?'Região':'Mapa'
+ $("#advanceHint").hidden=overview
  if(overview){
   $('#ref').textContent='MUNDO '+(selected+1)+' · '+(selected<=unlocked()?'ENTRAR':'BLOQUEADO')
   $('strong').textContent=worlds[selected].title
@@ -98,7 +99,7 @@ function hud(){
  $('#total').textContent=state.percent+'%'
 
  $('strong').textContent=current.title
- $('#ref').textContent=current.reference.toUpperCase()+(busy()?'':' · MARCAR LEITURA')
+ $('#ref').textContent=current.reference.toUpperCase()
  if(stages.length>8)$('section').textContent='Etapa '+(target+1)+' de '+stages.length
  else $('section').innerHTML=stages.map((_,i)=>'<i class="'+(game.earned(i)?(game.ready(i)?'on':'review'):'')+'"></i>').join('')
  $('#prev').disabled=busy()||target===0

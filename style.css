@@ -106,3 +106,9 @@ body.locked #account{text-align:center}
 .sample::before{content:'‹';float:left;color:#ffdb83}
 .sample::after{content:'›';float:right;color:#ffdb83}
 #skipGuide{font:700 17px "Pixelify Sans";width:100%;min-height:44px;margin-top:7px}
+#advanceHint{display:flex;align-items:center;justify-content:center;gap:7px;margin:10px auto 2px;width:fit-content;max-width:100%;padding:6px 9px;color:#192541;background:#ffce62;border:2px solid #fff0ae;box-shadow:0 3px #a0582b;text-shadow:none;font-size:clamp(13px,4vw,17px)}
+#read:disabled #advanceHint{display:none}
+@media(prefers-reduced-motion:no-preference){
+ #advanceHint svg{animation:pointUp .75s steps(3) infinite alternate}
+}
+@keyframes pointUp{to{transform:translateY(-3px)}}
