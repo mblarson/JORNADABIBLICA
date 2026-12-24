@@ -63,7 +63,7 @@ export function certificate(games){
  c.fillStyle='#192541';c.fillRect(0,0,1600,1000)
  c.strokeStyle='#ffda78';c.lineWidth=9;c.strokeRect(32,32,1536,936);c.strokeRect(55,55,1490,890)
  c.textAlign='center'
- const line=(y,size,str)=>{c.fillStyle=y===420?'#fff6d2':'#ffda78';c.font='700 '+size+'px "Pixelify Sans"';c.fillText(str,800,y,1400)}
+ const line=(y,size,str)=>{c.fillStyle=y===420?'#fff6d2':'#ffda78';c.font='700 '+size+'px system-ui';c.fillText(str,800,y,1400)}
  line(170,90,'Jornada Bíblica');line(266,44,'CERTIFICADO DE CONCLUSÃO')
  line(420,90,$('#signed').value.trim()||'Peregrino')
  line(545,44,'concluiu a leitura dos 66 livros da Bíblia.')

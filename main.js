@@ -1,4 +1,3 @@
-import '@fontsource/pixelify-sans/latin-700.css'
 import './style.css'
 import {worlds} from './library'
 import {mapPoints,route,road,badge,weather} from './scenes'
@@ -185,11 +184,12 @@ $('#pause').onclick=()=>{paused=!paused;hud();$('#pause').style.opacity=paused?.
 $('#prev').onclick=()=>go((overview?selected:target)-1)
 $('#next').onclick=()=>go((overview?selected:target)+1)
 $('#reset').onclick=()=>go(0)
+let miniTop=0
 function hit(e){
  const p=new DOMPoint(e.offsetX,e.offsetY).matrixTransform(c.getTransform().inverse())
- if(overview&&canvas.width<canvas.height&&e.offsetY>=canvas.height-200&&e.offsetY<=canvas.height-120){
+ if(overview&&canvas.width<canvas.height&&e.offsetY>=miniTop-3&&e.offsetY<=miniTop+77){
   const m=Math.min(.16,(canvas.width-50)/1672)
-  return mapPoints.map(([x,y],i)=>[i,Math.hypot(e.offsetX-canvas.width/2-(x-836)*m,e.offsetY-canvas.height+197-(y-150)*m*.75)]).sort((a,b)=>a[1]-b[1])[0][0]
+  return mapPoints.map(([x,y],i)=>[i,Math.hypot(e.offsetX-canvas.width/2-(x-836)*m,e.offsetY-miniTop-(y-150)*m*.75)]).sort((a,b)=>a[1]-b[1])[0][0]
  }
  if(overview)return mapPoints.findIndex(([x,y])=>Math.hypot(x-p.x,y-p.y)<85)
  return stops.findIndex((v,i)=>{
@@ -199,6 +199,27 @@ function hit(e){
 }
 canvas.onclick=e=>{if(!dragged)go(hit(e),true)}
 canvas.onpointermove=e=>canvas.style.cursor=!busy()&&hit(e)>=0?'pointer':'default'
+// Mantém o mapa inteiro na vertical e usa a própria paisagem atrás dos controles.
+const background=document.createElement('canvas')
+let backgroundArt
+function mapScale(w,h){
+ const portrait=w<h&&w<1024
+ const scale=Math.max(w/1672,h/941*(portrait ? .56 : 1))*zoom
+ if(scale*941<h){
+  if(backgroundArt!==art||background.width!==w||background.height!==h){
+   backgroundArt=art
+   background.width=w
+   background.height=h
+   const ctx=background.getContext('2d')
+   const span=(h+48)*1672/941
+   ctx.filter='blur(10px) brightness(52%)'
+   ctx.drawImage(art,(w-span)/2,-24,span,h+48)
+  }
+  c.resetTransform()
+  c.drawImage(background,0,0)
+ }
+ return scale
+}
 function frame(now){
  if(document.hidden){last=now;requestAnimationFrame(frame);return}
  if(now-last<1000/45){requestAnimationFrame(frame);return}
@@ -226,9 +247,10 @@ function frame(now){
  }else if(t-saved>.4)persist()
  }
  let [x,y]=position(u)
- let w=canvas.width,h=canvas.height,s=Math.max(h/941,w/1672)*zoom
+ let w=canvas.width,h=canvas.height,s=mapScale(w,h)
  const offset=(i,size,max,p)=>{
  camera[i]+=(p+pan[i]-camera[i])*(prefs.reduce?1:1-Math.exp(-dt*5))
+ if(max*s<size)return Math.round((size-max*s)/2)
  return Math.round(Math.max(size-max*s,Math.min(0,size/2-camera[i]*s)))
  }
  c.setTransform(s,0,0,s,offset(0,w,width,x),offset(1,h,941,y-130))
@@ -383,10 +405,11 @@ function drawAtlas(dt){
  }
  const hero=point(wi+(cross?Math.min(1,cross.elapsed/2):0))
  const focus=cross?hero:mapPoints[selected]
- const w=canvas.width,h=canvas.height,s=Math.max(w/1672,h/941)*zoom
+ const w=canvas.width,h=canvas.height,s=mapScale(w,h)
  const offsets=focus.map((v,i)=>{
   camera[i]+=(v+pan[i]-camera[i])*(prefs.reduce?1:1-Math.exp(-dt*6))
   const size=i?h:w
+  if(i&&941*s<h)return Math.round((h-941*s)/2)
   return Math.min(0,Math.max(size-(i?941:1672)*s,size/2-s*camera[i]))
  })
  c.setTransform(s,0,0,s,...offsets)
@@ -404,18 +427,19 @@ function drawAtlas(dt){
   }
   marker(c,x,y,i<=max,i===wi&&!cross,i<=max)
   c.fillStyle=selected===i?'#ffcf58':'#182542';c.fillRect(x-34,y+42,68,39)
-  c.fillStyle=selected===i?'#192541':'#fff5c5';c.font='bold 32px "Pixelify Sans"';c.textAlign='center'
+  c.fillStyle=selected===i?'#192541':'#fff5c5';c.font='bold 32px system-ui';c.textAlign='center'
   c.fillText(String(i+1).padStart(2,'0'),x,y+73)
  })
  if(w<h){
   c.save();c.setTransform(1,0,0,1,0,0)
+  miniTop=Math.floor($('footer').getBoundingClientRect().top)-90
   const mini=Math.min(0.16,(w-50)/1672)
-  c.fillStyle='#182441';c.fillRect(w/2-836*mini-3,h-200,1672*mini+6,456*mini+6)
-  c.drawImage(art,0,art.height*.15,art.width,art.height*.72,w/2-836*mini,h-197,1672*mini,456*mini)
+  c.fillStyle='#182441';c.fillRect(w/2-836*mini-3,miniTop-3,1672*mini+6,456*mini+6)
+  c.drawImage(art,0,art.height*.15,art.width,art.height*.72,w/2-836*mini,miniTop,1672*mini,456*mini)
   for(const [i,[x,y]] of mapPoints.entries()){
    c.fillStyle=i===selected?'#ffba22':i<=max?'#fff9c9':'#445776'
    c.strokeStyle='#14172c';c.lineWidth=2
-   const a=w/2+(x-836)*mini,b=h-197+(y-150)*mini*.75,r=i===selected?7:4
+   const a=w/2+(x-836)*mini,b=miniTop+(y-150)*mini*.75,r=i===selected?7:4
    c.fillRect(a-r,b-r,r*2,r*2);c.strokeRect(a-r,b-r,r*2,r*2)
   }
   c.restore()
@@ -427,7 +451,7 @@ function drawAtlas(dt){
  pilgrim(c,...hero,prefs.reduce?0:t,!!cross,1)
  if(cross){
   c.setTransform(1,0,0,1,0,0)
-  c.font='bold '+Math.min(28,w/16)+'px "Pixelify Sans"'
+  c.font='bold '+Math.min(28,w/16)+'px system-ui'
   c.textAlign='center';c.fillStyle='#172341ea';c.fillRect(0,h*.24,w,50)
   c.fillStyle='#ffda78';c.fillText(worlds[wi+1].title,w/2,h*.24+33)
  }
