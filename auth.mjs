@@ -5,7 +5,9 @@ const p=await browser.newPage({viewport:{width:390,height:844}})
 p.setDefaultTimeout(9000)
 p.on('pageerror',e=>console.error(e))
 const base='http://localhost:3199/'
-const user={id:'00000000-0000-4000-8000-000000000001',aud:'authenticated',email:'ana@example.org',user_metadata:{full_name:'Ana'}}
+const user={app_metadata:{provider:'google'},id:'00000000-0000-4000-8000-000000000001',aud:'authenticated',email:'ana@example.org',user_metadata:{full_name:'Ana'}}
+const encode=value=>Buffer.from(JSON.stringify(value)).toString('base64url')
+const token=[encode({alg:'HS256',typ:'JWT'}),encode({sub:user.id,exp:Math.floor(Date.now()/1000)+3600,app_metadata:user.app_metadata,amr:[{method:'oauth'}]}),'dGVzdA'].join('.')
 let oauth=false,logout=false,row
 await p.route('https://jbtest.supabase.co/**',async route=>{
  const request=route.request(),url=new URL(request.url())
@@ -14,7 +16,7 @@ await p.route('https://jbtest.supabase.co/**',async route=>{
   oauth=url.searchParams.get('provider')==='google'&&!!url.searchParams.get('code_challenge')
   return route.fulfill({status:302,headers:{location:base+'?code=mock'}})
  }
- if(url.pathname.endsWith('/token'))return send({user,access_token:'mock.token.value',refresh_token:'refresh',token_type:'bearer',expires_in:3600})
+ if(url.pathname.endsWith('/token'))return send({user,access_token:token,refresh_token:'refresh',token_type:'bearer',expires_in:3600})
  if(url.pathname.endsWith('/user'))return send(user)
  if(url.pathname.endsWith('/logout')){logout=true;return send({})}
  if(url.pathname.endsWith('jb_worlds')){
@@ -26,9 +28,12 @@ await p.route('https://jbtest.supabase.co/**',async route=>{
 })
 try{
  await p.goto(base)
- await p.click('#begin');await p.waitForTimeout(400)
- await p.click('#read');await p.check('#checks input');await p.click('#close')
- await p.click('#accountTab');await p.click('#login')
+ await p.waitForSelector('#login')
+ await p.keyboard.press('Escape')
+ assert(await p.isVisible('#login'))
+ assert(!await p.isVisible('#begin'))
+ await p.evaluate(()=>localStorage.setItem('jornada:v2:origens',JSON.stringify({read:['Gênesis 1'],rewards:[],unlocked:0})))
+ await p.click('#login')
  await p.waitForFunction(()=>document.querySelector('#identity').textContent.includes('ana@'))
  assert(oauth)
  if(!await p.isVisible('#import'))await p.click('#accountTab')
@@ -36,11 +41,23 @@ try{
  await p.waitForFunction(()=>document.querySelector('#import').hidden);await p.waitForTimeout(950)
  await p.waitForFunction(()=>document.querySelector('#connection').textContent==='Sincronizado')
  assert(row.chapters['GEN.1'].done)
+ await p.click('#dismiss')
+ await p.click('#guideNext')
+ assert((await p.innerText('#guideEnd')).includes('check'))
+ await p.click('#guideNext')
+ await p.setViewportSize({width:1366,height:768})
  await p.reload()
+ await p.click('#skipGuide')
  await p.click('#begin');await p.waitForTimeout(400)
  await p.waitForFunction(()=>document.querySelector('#total').textContent==='9%')
  await p.click('#accountTab')
  assert.equal(await p.innerText('#identity'),user.email)
+ await p.click('#help')
+ await p.click('#skipGuide')
+ await p.click('#read')
+ await p.locator('#checks input').nth(1).check()
+ await p.click('#close')
+ await p.click('#accountTab')
  await p.click('#logout')
  await p.waitForFunction(()=>!document.querySelector('#login').hidden)
  assert(logout)

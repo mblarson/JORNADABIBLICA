@@ -22,6 +22,7 @@ import {effects,seal} from './effects'
 
 async function startGame(){
 const stores=await account(restore)
+if(!stores)return
 const games=worlds.map((world,i)=>({...journey(world,stores[i]),world}))
 let wi=0,game=games[0],state=game.state,stages=worlds[0].stages
 let {position,stops,trail,width}=route(worlds[0])
@@ -97,7 +98,7 @@ function hud(){
  $('#total').textContent=state.percent+'%'
 
  $('strong').textContent=current.title
- $('#ref').textContent=current.reference.toUpperCase()+(busy()?'':' · LER')
+ $('#ref').textContent=current.reference.toUpperCase()+(busy()?'':' · MARCAR LEITURA')
  if(stages.length>8)$('section').textContent='Etapa '+(target+1)+' de '+stages.length
  else $('section').innerHTML=stages.map((_,i)=>'<i class="'+(game.earned(i)?(game.ready(i)?'on':'review'):'')+'"></i>').join('')
  $('#prev').disabled=busy()||target===0
@@ -272,7 +273,28 @@ setup()
 function setup(){
  hud()
  if(total())$('#begin').textContent='Continuar jornada'
- if(!document.querySelector("#account").open)home.showModal()
+ const guide=$('#guide')
+ function tutorial(second=false){
+  $('#step').textContent='COMO JOGAR • '+(second?'2':'1')+' DE 2'
+  $('#guideTitle').textContent=second?'Marque sua leitura':'Toque no tema'
+  $('#guideStart').hidden=second
+  $('#guideEnd').hidden=!second
+  $('#guideNext').textContent=second?'Entendi':'Próximo'
+  $('#guideNext').onclick=()=>second?guide.close():tutorial(true)
+  if(!guide.open)guide.showModal()
+  guide.scrollTop=0
+ }
+ $('#skipGuide').onclick=()=>guide.close()
+ $('#help').onclick=()=>{$('#account').close();tutorial()}
+ const welcome=()=>{home.showModal();tutorial()}
+ if($('#account').open){
+  const afterImport=()=>{
+   if($('#account').open)return
+   $('#account').removeEventListener('close',afterImport)
+   welcome()
+  }
+  $('#account').addEventListener('close',afterImport)
+ }else welcome()
  $('#begin').onclick=()=>{audio();home.close();enter(lastWorld())}
  $('#explore').onclick=()=>{audio();home.close();atlas()}
  $('#atlas').onclick=()=>overview?enter(wi):atlas()

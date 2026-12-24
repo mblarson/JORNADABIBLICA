@@ -1,5 +1,8 @@
 # Jornada Bíblica • Ativação do Supabase
 
+O acesso exige uma sessão Google válida. A segunda migration (202607010002_jb_google.sql) exige OAuth e Google entre os provedores da conta. O Google é o único provedor OAuth habilitado neste projeto. Reavalie essa regra antes de habilitar outro provedor OAuth. A opção de combinar progresso serve apenas para dados antigos de visitante.
+
+
 ## Estado da integração
 
 A migration jornada_biblica_isolated_progress já foi aplicada no Portal Umademats. Não a reaplique. Ambas as tabelas têm RLS e a API retornou HTTP 401 para consultas anônimas. O endpoint de autorização redirecionou ao Google. O login completo ainda depende da verificação do retorno com uma conta real.
@@ -32,6 +35,6 @@ O callback do provedor Google é https://qvsjlvdiuxuotlmdmtzr.supabase.co/auth/v
 
 ## Validação
 
-Execute npm test para PostgreSQL local via PGlite e conflitos simulados. Com dist servido em localhost:3000, execute node verify.mjs, node review.mjs e node offline.mjs. Para node auth.mjs, abra um Vite isolado com VITE_SUPABASE_URL=https://jbtest.supabase.co VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_test npm run dev -- --port 3199 --strictPort. O Playwright intercepta as respostas desse domínio de teste.
+Execute npm test para PostgreSQL local via PGlite e conflitos simulados. Para node auth.mjs, abra um Vite isolado com VITE_SUPABASE_URL=https://jbtest.supabase.co VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_test npm run dev -- --port 3199 --strictPort. O Playwright intercepta as respostas desse domínio de teste.
 
 Em homologação, confira o login com dois usuários reais, o retorno PKCE na URL autorizada, a renovação da sessão e o logout. Verifique se a conta B não vê leituras da A. Abra A em dois dispositivos, altere capítulos diferentes sem conexão em um deles e reconecte. Verifique a convergência após uma consulta, desmarque um capítulo, recarregue e confira os desbloqueios. Confira também o status das políticas no painel.

@@ -48,14 +48,22 @@ test('Postgres: migration, revisão e RLS de dois jogadores',async()=>{
  await db.exec(`create role authenticated; create role anon; create schema auth;
  create table auth.users(id uuid primary key); insert into auth.users values ('${a}'),('${b}');
  create function auth.uid() returns uuid language sql as $$select current_setting('app.uid')::uuid$$;
+ create function auth.jwt() returns jsonb language sql as $$select current_setting('app.claims')::jsonb$$;
  grant usage on schema auth to authenticated;`)
  await db.exec(readFileSync('supabase/migrations/202607010001_jb.sql','utf8'))
- await db.exec(`set role authenticated; set app.uid='${a}';
+ await db.exec(readFileSync('supabase/migrations/202607010002_jb_google.sql','utf8'))
+ const google=JSON.stringify({app_metadata:{provider:'google'},amr:[{method:'oauth'}]})
+ await db.exec(`set role authenticated; set app.claims='${google}'; set app.uid='${a}';
  insert into public.jb_profiles(user_id,display_name) values ('${a}','Ana');
  insert into public.jb_worlds(user_id,world_id) values ('${a}','GEN-ORIGINS');
  update public.jb_worlds set revision=2,rewards=array['seal-origins'];`)
  await assert.rejects(db.exec("update public.jb_worlds set revision=3,rewards='{}'"))
- await db.exec(`set app.uid='${b}'`)
+ for(const claims of [google.replace('google','github'),google.replace('oauth','password'),'{}']){
+  await db.exec(`set app.claims='${claims}'`)
+  for(const t of ['jb_profiles','jb_worlds'])assert.equal((await db.query('select * from '+t)).rows.length,0)
+  await assert.rejects(db.exec(`insert into jb_worlds(user_id,world_id) values ('${a}','test')`))
+ }
+ await db.exec(`set app.claims='${google}'; set app.uid='${b}'`)
  for(const [table,col] of [['jb_profiles',"display_name='B'"],['jb_worlds','revision=3']]){
   assert.equal((await db.query('select * from '+table)).rows.length,0)
   assert.equal((await db.query('update '+table+' set '+col)).affectedRows,0)

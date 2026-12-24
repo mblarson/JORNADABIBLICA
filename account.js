@@ -16,25 +16,41 @@ function configured(){
 export async function account(apply){
  const guests=worlds.map(w=>w.i?localStore(w.id,warn):guest)
  const dialog=$('#account')
+ document.body.classList.add('locked')
+ dialog.oncancel=e=>e.preventDefault()
+ dialog.showModal()
+ const retry=message=>{
+  status(message)
+  const button=$('#login')
+  button.hidden=false
+  button.textContent='Tentar novamente'
+  button.onclick=()=>location.reload()
+ }
  $('#player').onclick=()=>dialog.showModal()
  $('#dismiss').onclick=()=>dialog.close()
  if(!configured()){
-  status('Modo local · Supabase não configurado')
-  return guests
+  return retry('Login indisponível. Confira a configuração do Supabase.')
  }
  const client=createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}})
  const returning=new URLSearchParams(location.search).has('code')
  const {data:{session},error}=await client.auth.getSession()
  const user=session?.user
- let active=true
+ let active=true,expiry
+ const lock=()=>{
+  if(!active)return
+  active=false
+  document.body.classList.add('locked')
+  setTimeout(()=>location.reload(),0)
+ }
  client.auth.onAuthStateChange((event,next)=>{
-  if(next?.user?.id!==user?.id){
-   active=false
-   setTimeout(()=>location.reload(),0)
+  if(next?.user?.id!==user?.id)return lock()
+  if(next){
+   clearTimeout(expiry)
+   expiry=setTimeout(lock,Math.max(0,next.expires_at*1000-Date.now()))
   }
  })
  if(!user){
-  status(error||location.search.includes('error=')?'Falha no login. Tente novamente.':'Progresso neste navegador')
+  status(error||location.search.includes('error=')?'Falha no login. Tente novamente.':'Entre com sua conta Google para começar ou continuar a jornada.')
   $('#login').hidden=false
   const login=$('#login')
   const standalone=new URL('/#entrar',location.origin)
@@ -83,8 +99,26 @@ export async function account(apply){
    if(!dialog.open)dialog.showModal()
    login.click()
   }
-  return guests
+  return
  }
+ const result=await client.auth.getClaims(session.access_token).catch(()=>null)
+ const claims=result?.data?.claims
+ if(!claims||claims.sub!==user.id)return retry('Não foi possível validar a sessão. Confira sua conexão.')
+ const google=claims.app_metadata?.provider==='google'||claims.app_metadata?.providers?.includes('google')
+ if(!google||!claims.amr?.some(a=>a.method==='oauth')){
+  status('Use uma conta Google para jogar.')
+  $('#logout').hidden=false
+  $('#logout').textContent='Trocar de conta'
+  $('#logout').onclick=()=>client.auth.signOut({scope:'local'})
+  return
+ }
+ if(!active)return
+ dialog.close()
+ dialog.oncancel=null
+ $('#dismiss').hidden=false
+ $('#help').hidden=false
+ document.body.classList.remove('locked')
+ status('Sincronizando…')
  $('#identity').textContent=user.email||user.id
  $('#identity').dataset.player=user.user_metadata?.full_name||user.email?.split('@')[0]||'Peregrino'
  $('#logout').hidden=false

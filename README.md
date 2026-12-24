@@ -4,7 +4,7 @@ Jogo web em português para acompanhamento de uma leitura bíblica. O conteúdo 
 
 ## Instalação
 
-Use Node.js 22.12+ ou 24 e npm. Na raiz, execute `npm ci`, copie .env.example para .env.local e informe a URL do projeto e a chave **publicável** existentes. Veja SUPABASE.md. Execute `npm run dev`. Sem configuração válida, o jogo permanece disponível para visitantes. Para simular uma tela vertical abra /celular.html. Acesse o endereço principal diretamente para autenticação.
+Use Node.js 22.12+ ou 24 e npm. Na raiz, execute `npm ci`, copie .env.example para .env.local e informe a URL do projeto e a chave **publicável** existentes. Veja SUPABASE.md. Execute `npm run dev`. O jogo exige login pelo Google. O tutorial aparece a cada abertura e pode ser pulado ou revisto em Conta → Como jogar. Para simular uma tela vertical abra /celular.html. Acesse o endereço principal diretamente para autenticação.
 
 ## Como jogar
 
