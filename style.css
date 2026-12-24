@@ -59,3 +59,40 @@ i.review{border:2px solid #ffce62;background:#543541}
 @media(min-width:760px){#accountTab{top:109px;left:38px}}
 @media(max-height:550px){#accountTab{display:none}}
 #connection a{color:#ffdc87;display:inline-block;margin-top:12px}
+body{overflow:hidden}
+body>canvas{touch-action:none;inset:0}
+[hidden]{display:none!important}
+#tools{position:fixed;top:112px;left:14px;display:flex;gap:6px}
+#tools button,#accountTab{font:700 16px "Pixelify Sans";color:#ffe49a;width:auto;padding:6px 10px;min-height:40px;background:#192541;border:2px solid #ffda78;box-shadow:0 2px #1b1523;border-radius:4px}
+#accountTab{left:auto;right:16px;top:68px}
+#tools{top:84px}
+#tools #center{font:22px monospace}
+#player{max-width:54vw}
+#region{font-size:clamp(15px,4vw,24px)}
+#player small{font-size:12px}
+#player svg{flex:none}
+#home{width:min(90%,370px);text-align:center;padding:28px;background:#172542f5}
+#home::backdrop{background:#10234729}
+h1{font-size:clamp(39px,12vw,64px);line-height:.9;margin:24px 0;color:#ffdf77;text-shadow:0 5px #994529,0 8px #151327}
+#book canvas{position:static;width:100%;height:auto}
+#book #avatar{width:74px;float:left;margin-right:12px}
+#name{font-size:20px;overflow-wrap:anywhere}
+#book{font-size:20px}
+#book p{font-size:15px}
+details{border-top:2px solid #47577c;margin:12px 0;padding:8px 0}
+summary{cursor:pointer;color:#ffe6a4;padding:7px}
+.collection{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+figure{margin:0;text-align:center;font-size:13px}
+figure svg{margin:5px auto;width:52px}
+.dim svg{filter:brightness(.35) grayscale(1)}
+#book b{display:inline-block;padding:7px;color:#98a6bc}
+#book .won{color:gold}
+#book input:not([type=checkbox]),select{appearance:auto;background:#fff2cd;color:#182440;width:100%;height:35px;font-size:16px;min-width:0}
+section{color:#ffca64;font-size:15px}
+#read{min-width:0}
+#ref{font-size:13px}
+@media(min-width:760px){#tools{top:121px;left:28px}#accountTab{top:94px;right:30px}#region{font-size:26px}}
+@media(max-width:759px){#player{height:60px;left:12px}#player svg{display:none}#player div{line-height:.8}#read strong{font-size:18px}#tools{left:10px;gap:3px}#tools button{padding:5px 7px}#accountTab{top:84px;right:10px}nav{right:10px}}
+@media(max-height:550px){#tools{zoom:.8;top:80px}#accountTab{display:block;top:60px;zoom:.8}#home{padding:12px;max-height:95dvh}h1{font-size:36px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:370px){#player{max-width:49vw}#player small{font-size:10px}#region,#total{font-size:14px}#tools button{padding:5px}#read strong{font-size:16px}}

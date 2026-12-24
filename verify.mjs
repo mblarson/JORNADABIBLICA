@@ -9,7 +9,7 @@ async function run(mobile){
  p.setDefaultTimeout(17000)
  const click=selector=>mobile?p.tap(selector):p.click(selector)
  const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('jornada:v2:origens')))
- await p.goto('http://localhost:3000')
+ await p.goto('http://localhost:3000');await click('#begin')
  await p.waitForTimeout(500)
  await p.screenshot({path:name+'.png'})
  assert(await p.isDisabled('#next'))
@@ -23,7 +23,7 @@ async function run(mobile){
   assert.equal(await boxes.count(),[2,3,3,2,1][i])
   await boxes.first().check()
   if(!i){
-   await p.reload();await click('#read')
+   await p.reload();await click('#begin');await p.waitForTimeout(450);await click('#read')
    assert(await boxes.first().isChecked())
    assert(await p.isDisabled('#finish'))
    await p.waitForTimeout(350)
@@ -33,14 +33,14 @@ async function run(mobile){
   await click('#finish')
   if(i===0){
    await p.waitForFunction(()=>JSON.parse(localStorage.getItem('jornada:v2:origens')).position>0)
-   await p.reload()
+   await p.reload();await click('#begin');await p.waitForTimeout(450)
   }
   await p.waitForSelector('#read:enabled')
   console.log(name,i,(await state()).percent)
   if(i===0){
    await click('#prev');await click('#read')
    await boxes.first().uncheck()
-   await p.reload()
+   await p.reload();await click('#begin');await p.waitForTimeout(450)
    assert(await p.isEnabled('#next'))
    await click('#read');assert(!await boxes.first().isChecked())
    await boxes.first().check();await click('#close');await click('#next')
@@ -49,13 +49,13 @@ async function run(mobile){
  await p.waitForSelector('#award[open]')
  await p.waitForTimeout(500)
  await p.screenshot({path:name+'-award.png'})
- await click('#back')
- await p.reload()
+ await p.keyboard.press('Escape')
+ await p.reload();await click('#begin');await p.waitForTimeout(450)
  assert.equal((await state()).position,14)
  assert.equal((await state()).read.length,11)
  assert.equal((await state()).rewards.length,6)
  await click('#medal')
  await p.waitForSelector('#award[open]')
- console.log(name,'OK')
+ await click('#back');await click('#read');await click('#finish');await click('#back');await p.waitForFunction(()=>document.querySelector('#region').textContent==='A Terra da Promessa');console.log(name,'OK')
 }
 try{await Promise.all([run(false),run(true)])}finally{await browser.close()}

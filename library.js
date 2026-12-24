@@ -1,3 +1,4 @@
+import {stories} from './stories.js'
 import {plan} from './plan.js'
 import {origins} from './world.js'
 const titles='Origens|A Terra da Promessa|O Caminho da Liberdade|Além do Jordão|A Era dos Reis|O Reino Partido|A Última Muralha|Em Terra Estrangeira|A Reconstrução|A Luz do Mundo|Até os Confins da Terra|Cartas de Esperança|Guardiões da Fé|A Eternidade'.split('|')
@@ -22,9 +23,10 @@ for(const line of plan.split('\n')){
    chapters.push(name+' '+n);w.keys[name+' '+n]=book+'.'+n
   }
   if(book!=='PSA'||end!==90)cursor[book]=end
+  if(book==='PSA'&&first===90&&end>90)first=91
   const j=w.stages.length,id=w.i?book+'-'+first:['GEN-BEGIN','GEN-FALL','GEN-FLOOD','GEN-COVENANT','GEN-BABEL'][j]
   const note=book==='PSA'?'Coletânea de épocas diversas. A posição aqui é temática.':w.i===9?'Relatos paralelos dos Evangelhos, com ênfases próprias.':/CH$|KI$|SA$/.test(book)?'Compare Samuel, Reis e Crônicas, que retomam acontecimentos da monarquia.':w.i===10?'A relação entre as cartas e as viagens de Atos é aproximada.':w.i===13?'A ordem das visões não fixa um calendário futuro.':w.i===5?'Os profetas abrangem épocas diversas. O agrupamento é temático.':''
   const reference=chapters.map(c=>w.keys[c].split('.')[1]).join(', ')
-  w.stages.push({id,title,people,lesson,note,book,chapters,reward:id,reference:name+' '+(book==='PSA'&&first===90&&end>90?91:first)+(first===end?'':'–'+end),context:people+' • '+w.period+'. '+note,...(!w.i?origins.stages[j]:{})})
+  w.stages.push({id,title,people,lesson,note,book,chapters,reward:id,reference:name+' '+(book==='PSA'&&first===90&&end>90?91:first)+(first===end?'':'–'+end),context:stories[w.i][j],...(!w.i?origins.stages[j]:{})})
  }
 }

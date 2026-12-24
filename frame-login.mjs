@@ -8,6 +8,7 @@ try{
  await p.goto('http://localhost:3000/')
  await p.setContent('<iframe sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" src="/celular.html"></iframe>')
  const game=p.frameLocator('iframe').frameLocator('iframe')
+ await game.locator('#begin').click();await p.waitForTimeout(400)
  await game.locator('#accountTab').click({timeout:5000})
  await game.locator('#login').click()
  await p.waitForTimeout(900)

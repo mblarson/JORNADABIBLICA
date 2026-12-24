@@ -8,6 +8,9 @@ test('66 livros e 1189 capítulos',()=>{
  const all=worlds.flatMap(w=>w.stages.flatMap(s=>s.chapters.map(c=>w.keys[c])))
  assert.equal(all.length,1189);assert.equal(new Set(all).size,1189)
  assert.equal(canon.length,66)
+ const stages=worlds.flatMap(w=>w.stages)
+ assert.equal(new Set(stages.map(s=>s.id)).size,stages.length)
+ assert(stages.every(s=>s.context&&s.title&&s.lesson&&s.chapters.length))
  for(const code of canon)for(let i=1;i<=+code.slice(3);i++)assert(all.includes(code.slice(0,3)+'.'+i))
 })
 for(const w of worlds)test(w.title,()=>{
