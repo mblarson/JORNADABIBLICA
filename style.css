@@ -117,3 +117,9 @@ body.locked #account{text-align:center}
  #tools{gap:3px;left:7px}
  #skip{position:absolute;left:0;top:46px}
 }
+body:not(.locked) .welcomeBrand{display:none}
+#home h1{font-size:clamp(32px,12vw,52px);margin:16px 0 10px}
+.brand{display:block;color:#fff4cd;letter-spacing:.19em;font-size:17px}
+.motto{margin:7px 0 16px;font-size:16px}
+.locked #account>small{font-size:clamp(19px,6vw,26px);letter-spacing:.04em;margin-bottom:9px}
+@media(max-height:550px){#home h1{font-size:28px;margin:6px 0}.motto{margin:4px 0}}
