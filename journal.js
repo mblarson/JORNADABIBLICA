@@ -28,12 +28,12 @@ export function journal(games,enter,current,ending){
  <p>${n} / 1.189 capítulos · ${Math.floor(n*100/1189)}%<br>${sealed} de 14 mundos concluídos<br>${games[current].world.title}</p>
  <p>Última leitura · ${readings[0]?.t?date(readings[0].t):'sem data'}<br>Dias consecutivos · ${streak}<br>${events.length} acontecimentos descobertos</p>
  <button id="resume" class="gold">Continuar jornada</button>
- <details><summary>Coleção de selos</summary>${collection(games)}<p>Marcos de leitura</p>${[25,50,75,100].map(x=>'<b class="'+(n*100/1189>=x?'won':'')+'">'+x+'%</b>').join('')}</details>
+ <details><summary>Coleção de selos</summary>${collection(games)}<p>Marcos de leitura</p>${[25,50,75,100].map(x=>'<b class="'+(games[0].state.rewards.includes('bible-'+x)?'won':'')+'">'+x+'%</b>').join('')}</details>
  <details><summary>Linha do tempo bíblica</summary><p>Ordem de estudo aproximada. Os livros podem abranger períodos distintos.</p><select aria-label="Testamento"><option>Antigo Testamento</option><option>Novo Testamento</option></select><div id="events"></div></details>
  <details><summary>Histórico de leituras</summary><p>Última marcação dos capítulos lidos</p>${readings.map(x=>'<p>'+x.name+' · '+(x.t?date(x.t):'sem data')+'</p>').join('')||'<p>Nenhuma leitura marcada.</p>'}</details>
  <details><summary>Configurações</summary><label>Música<input type="range" id="music"></label><label>Efeitos<input type="range" id="fx"></label><label><input type="checkbox" id="reduce">Reduzir movimento</label></details>
  ${sealed===14?'<button id="end" class="gold">Encerramento e certificado</button>':''}`
- $('#name').textContent=$('#identity').textContent
+ $('#name').textContent=$('#identity').dataset.player||$('#identity').textContent
  pilgrim($('#avatar').getContext('2d'),76,172,0,false,1)
  $('#resume').onclick=()=>{book.close();enter(current)}
  if($('#end'))$('#end').onclick=()=>{book.close();ending()}
@@ -56,7 +56,7 @@ export function certificate(games){
  const dates=history(games).map(x=>x.t).filter(Boolean)
  const time=dates.length===1189?Math.ceil((Math.max(...dates)-Math.min(...dates))/86400000):null
  book.innerHTML=`<small>JORNADA CONCLUÍDA</small><h2>Da criação à eternidade</h2><p>Você percorreu 14 mundos, 66 livros e 1.189 capítulos. Que esta leitura continue dando frutos em sua vida.</p>${time!==null?'<p>'+Math.max(1,time)+' dia(s) entre as leituras registradas</p>':''}${collection(games)}<label>Nome<input type="text" maxlength="50" id="signed"></label><button class="gold" id="download">Baixar certificado</button>`
- $('#signed').value=$('#identity').textContent.split('@')[0]
+ $('#signed').value=$('#identity').dataset.player||$('#identity').textContent.split('@')[0]
  $('#download').onclick=()=>{
  const cv=document.createElement('canvas');cv.width=1600;cv.height=1000
  const c=cv.getContext('2d')

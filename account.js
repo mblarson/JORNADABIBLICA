@@ -86,6 +86,7 @@ export async function account(apply){
   return guests
  }
  $('#identity').textContent=user.email||user.id
+ $('#identity').dataset.player=user.user_metadata?.full_name||user.email?.split('@')[0]||'Peregrino'
  $('#logout').hidden=false
  $('#logout').onclick=async()=>{
   try{
@@ -114,9 +115,10 @@ export async function account(apply){
     if(!active)return
     const row=data.find(r=>r.world_id===w.id)
     if(!i||row||caches[i].load()||stores[i-1].load().rewards.includes(worlds[i-1].seal))
-     await stores[i].sync(row||null)
+     if(!await stores[i].sync(row||null))return false
    }
-  }catch{status('Sincronização pendente')}
+   return true
+  }catch{status('Sincronização pendente');return false}
  }
  const local=guests.map(g=>g.load())
  const imported=localStore('import-all:'+caches[0].key,warn)
@@ -125,7 +127,7 @@ export async function account(apply){
   if(returning&&!dialog.open)dialog.showModal()
   $('#import').onclick=async()=>{
    if(!active)return
-   await sync()
+   if(!await sync()){status('Aguarde a sincronização e tente importar novamente.');return}
    if(!active)return
    local.forEach((x,i)=>{if(x)stores[i].importGuest(x)})
    imported.save(JSON.stringify(local))

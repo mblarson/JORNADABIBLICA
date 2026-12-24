@@ -4,4 +4,4 @@
 - [x] Mapas, animações, áudio e navegação
 - [x] Progresso, conta e cache
 - [x] Diário, revisão e certificado
-- [ ] Verificação e entrega
+- [x] Verificação e entrega

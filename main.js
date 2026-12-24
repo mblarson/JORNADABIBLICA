@@ -63,7 +63,17 @@ function resize(){
 }
 resize()
 window.onresize=resize
+function milestones(){
+ const first=games[0]
+ const reached=[25,50,75,100].filter(x=>total()*100>=1189*x&&!first.state.rewards.includes('bible-'+x))
+ if(reached.length){
+  first.state.rewards.push(...reached.map(x=>'bible-'+x))
+  first.save()
+  chime(2)
+ }
+}
 function hud(){
+ milestones()
  $('#worldNo').textContent=overview?'JORNADA':'MUNDO '+String(wi+1).padStart(2,'0')
  $('#region').textContent=overview?'Bíblia':worlds[wi].title
  $('#total').textContent=overview?Math.floor(total()*100/1189)+'%':state.percent+'%'
@@ -175,6 +185,10 @@ $('#next').onclick=()=>go((overview?selected:target)+1)
 $('#reset').onclick=()=>go(0)
 function hit(e){
  const p=new DOMPoint(e.offsetX,e.offsetY).matrixTransform(c.getTransform().inverse())
+ if(overview&&canvas.width<canvas.height&&e.offsetY>=canvas.height-200&&e.offsetY<=canvas.height-120){
+  const m=Math.min(.16,(canvas.width-50)/1672)
+  return mapPoints.map(([x,y],i)=>[i,Math.hypot(e.offsetX-canvas.width/2-(x-836)*m,e.offsetY-canvas.height+197-(y-150)*m*.75)]).sort((a,b)=>a[1]-b[1])[0][0]
+ }
  if(overview)return mapPoints.findIndex(([x,y])=>Math.hypot(x-p.x,y-p.y)<85)
  return stops.findIndex((v,i)=>{
   const [x,y]=position(v)
@@ -242,6 +256,11 @@ function frame(now){
  }
  stops.forEach((v,i)=>marker(c,...position(v),game.earned(i)||i===index&&!delta,i===index&&!delta,i<=state.unlocked))
  pilgrim(c,x,y-(age<1.3&&!prefs.reduce?Math.abs(Math.sin(age*7))*42:0),time,delta,dir)
+ if(panel.open){
+  c.fillStyle='#723f2a';c.fillRect(x+10,y-70,55,42)
+  c.fillStyle='#ffefa7';c.fillRect(x+13,y-68,49,36)
+  c.fillStyle='#a66535';for(let j=0;j<3;j++)c.fillRect(x+19,y-61+j*8,32-j*5,3)
+ }
  if(age<1.5&&wi&&!prefs.reduce){
  for(let j=0;j<40;j++){c.fillStyle=j%2?'#ffdf52':'white';c.fillRect(x+Math.sin(j*8)*age*140,y-65+Math.cos(j*8)*age*110,7,7)}
  }
@@ -319,7 +338,7 @@ async function enter(i,stage){
  if(stage!==undefined&&!busy())go(stage,true)
 }
 async function atlas(travel=false){
- if(busy()&&!overview){skip=true;start=-100;paused=false;return}
+ if(busy()&&!overview){skip=true;start=-100;paused=false;requestAnimationFrame(()=>setTimeout(()=>atlas(travel),100));return}
  if(!await load(14))return
  overview=true;paused=false;selected=wi;zoom=1;pan=[0,0]
  camera=[...mapPoints[wi]]
@@ -365,6 +384,19 @@ function drawAtlas(dt){
   c.fillStyle=selected===i?'#192541':'#fff5c5';c.font='bold 32px "Pixelify Sans"';c.textAlign='center'
   c.fillText(String(i+1).padStart(2,'0'),x,y+73)
  })
+ if(w<h){
+  c.save();c.setTransform(1,0,0,1,0,0)
+  const mini=Math.min(0.16,(w-50)/1672)
+  c.fillStyle='#182441';c.fillRect(w/2-836*mini-3,h-200,1672*mini+6,456*mini+6)
+  c.drawImage(art,0,art.height*.15,art.width,art.height*.72,w/2-836*mini,h-197,1672*mini,456*mini)
+  for(const [i,[x,y]] of mapPoints.entries()){
+   c.fillStyle=i===selected?'#ffba22':i<=max?'#fff9c9':'#445776'
+   c.strokeStyle='#14172c';c.lineWidth=2
+   const a=w/2+(x-836)*mini,b=h-197+(y-150)*mini*.75,r=i===selected?7:4
+   c.fillRect(a-r,b-r,r*2,r*2);c.strokeRect(a-r,b-r,r*2,r*2)
+  }
+  c.restore()
+ }
  if(cross&&[2,9,10,12].includes(wi)){
   c.fillStyle='#683720';c.fillRect(hero[0]-84,hero[1],168,20)
   c.fillStyle='#ce8647';c.fillRect(hero[0]-69,hero[1]+20,138,15)

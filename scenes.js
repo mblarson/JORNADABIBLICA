@@ -32,6 +32,31 @@ export function weather(c,id,t,game,page){
  const wave=Math.sin(t*2)
  const glow=(x,y,r)=>{box(x-r,y-2,r*2,5,'#ffe88d');box(x-2,y-r,5,r*2,'#fff9c0')}
  c.save()
+ if(id===2&&earned('Gênesis 12')){
+  const x=110+(t*21)%370
+  for(let j=0;j<3;j++){
+   const a=x+j*67,y=363+Math.sin(t*4+j)*3
+   box(a,y,39,15,'#8a4222');box(a+8,y-10,18,11,'#b5622f')
+   box(a+33,y-22,7,26,'#85441d');box(a+36,y-22,12,7,'#85441d')
+   for(let k=0;k<2;k++)box(a+6+k*22+Math.sin(t*5+k*3)*4,y+12,5,18,'#693a2e')
+  }
+  if(earned('Gênesis 41'))for(let j=0;j<6;j++)glow(1210+j*34,170,8)
+ }
+ if(id===4&&earned('Josué 1'))for(let j=0;j<12;j++)box(75+j*18,309+wave*4,15,12,'#c29964')
+ if(id===4&&earned('Rute 1'))for(let j=0;j<40;j++){
+  const a=1200+j*9,b=400+Math.sin(j)*15
+  box(a,b,4,22,'#926121');box(a+wave*3,b-14,7,19,'#ffda41')
+ }
+ if(id===5&&earned('1 Samuel 9')){box(530,141,5,108,'#58322b');box(535,141+wave*3,47,31,'#c83739');glow(555,157,9)}
+ if(id===7)for(let j=0;j<done*4;j++)box(430+j*67%900,233+j*29%70,8,10,'#391f32')
+ if(id===8&&earned('Ezequiel 1'))for(let j=0;j<25;j++)glow(800+55*Math.cos(j*.25+t),168+55*Math.sin(j*.25+t),4)
+ if(id===9&&!earned('Neemias 6'))for(let j=0;j<6;j++){
+  const x=500+j*68
+  box(x,263,7,99,'#593e30');box(x,286,69,6,'#9f6033')
+  box(x+wave*9,332,12,23,'#964735');box(x+wave*9,321,12,12,'#ffc477')
+ }
+ if(id===11)for(let j=0;j<done*4;j++)box(427+j*6,279+25*Math.sin(j/23),4,4,'#fff4be')
+ if(id===13)for(let j=0;j<done;j++)glow(64+143*j,194+Math.sin(j)*55,14+wave*4)
  if(id===3&&!earned('Êxodo 14')){
   for(let j=0;j<29;j++)box(824-j*2,120+j*8,54+j*4,9,j%3?'#267fa7':'#50c9e6')
  }
@@ -51,8 +76,7 @@ export function weather(c,id,t,game,page){
  if(id===3&&earned('Êxodo 13')||id===8&&earned('Daniel 3')){
   for(let j=0;j<24;j++)box(657+9*Math.sin(t*6+j),380-j*6,28-j,9,j%2?'#fff271':'#ff772d')
  }
- if(id===10)glow(216,89,earned('Mateus 2')? thirty():11)
- function thirty(){return 31+wave*5}
+ if(id===10)glow(216,89,earned('Mateus 2')?31+wave*5:11)
  if(id===10&&earned('Mateus 28'))for(let i=0;i<9;i++)glow(1470+i*13,292+Math.sin(i+t)*22,7)
  if(id===12){
   const x=(t*81)%1600

@@ -1,19 +1,29 @@
-# Jornada Bíblica • Origens
+# Jornada Bíblica
 
-Execute `npm ci` e `npm run dev`. A rota /celular.html simula uma tela de 390 × 844. Use a mesma origem para compartilhar o progresso entre as duas visualizações.
+Jogo web em português para acompanhamento de uma leitura bíblica. O conteúdo próprio reúne resumos, referências, ensinamentos e listas de leitura. Use a tradução de sua preferência para ler os capítulos. O jogo não redistribui o texto integral de uma tradução.
 
-## Produção e testes
+## Instalação
 
-Execute `npm run build`. Sirva dist na porta 3000 com `python -m http.server 3000 --directory dist`. Com Chromium instalado em /usr/bin/chromium, execute `node verify.mjs` e `node review.mjs`. Os testes usam contextos isolados. Para gerar o arquivo HTML independente, execute `python export.py`. Prefira o servidor HTTP para ter uma origem estável de armazenamento.
+Use Node.js 22.12+ ou 24 e npm. Na raiz, execute `npm ci`, copie .env.example para .env.local e informe a URL do projeto e a chave **publicável** existentes. Veja SUPABASE.md. Execute `npm run dev`. Sem configuração válida, o jogo permanece disponível para visitantes. Para simular uma tela vertical abra /celular.html. Acesse o endereço principal diretamente para autenticação.
 
-## Organização
+## Como jogar
 
-- world.js contém os textos e capítulos.
-- progress.js controla as leituras e conquistas. unlocked indica o índice mais alto liberado. O percentual mede capítulos marcados, enquanto o selo exige todas as etapas finalizadas.
-- storage.js implementa o adaptador local com load e save. Uma futura integração remota pode carregar o estado antes da inicialização e enfileirar gravações pelo adaptador.
-- main.js coordena interface, câmera e deslocamento. A posição é o parâmetro da curva definida em route.js.
-- sprites.js e effects.js desenham os elementos animados e as recompensas.
+Escolha a jornada ou o mapa geral. No mapa geral selecione um ponto ou use as setas, depois toque no nome do mundo para entrar. A miniatura em modo retrato permite escolher uma área. Use arraste, pinça, roda do mouse ou o controle de centralização. Toque no peregrino ou no título da leitura, marque os capítulos e finalize. A seta curva volta ao início da região sem excluir dados. Pular acelera o deslocamento. As conquistas permanecem após desmarcar leituras.
 
-## Contas e sincronização
+O Diário reúne história das marcações atuais, revisão, selos, som e redução de movimento. O certificado PNG pode ser emitido novamente no Diário depois de concluir todas as leituras e etapas. Dados locais antigos sem data aparecem como tal. A sequência diária usa o calendário local. Datas de dispositivos diferentes dependem da hora dos aparelhos.
 
-Consulte [SUPABASE.md](SUPABASE.md). Para autenticação e suporte offline use a versão HTTP gerada pelo Vite. O HTML avulso da etapa anterior é apenas uma demonstração local.
+## Publicação
+
+1. Configure as duas variáveis VITE_ da amostra no ambiente de **build**. Não envie .env.local ao servidor público.
+2. Execute `npm run build`. Hospede apenas o conteúdo de dist na raiz de um domínio HTTPS. Use `npx vite preview` para conferir localmente. Não use file://. Sirva .webmanifest com application/manifest+json e evite cache prolongado de index.html e sw.js.
+3. Adicione a raiz HTTPS do domínio ao conjunto de URLs de retorno do Supabase. Preserve os demais endereços do Portal. A instalação do projeto existente já tem a migration. Não execute novamente.
+4. Teste o fluxo Google em uma aba externa, aguarde a sincronização e confirme numa segunda sessão. Confirme as regras e a política de privacidade da organização antes de disponibilizar a terceiros.
+
+## Arquitetura
+
+- plan.js define intervalos e temas. stories.js inclui os resumos. library.js expande as paradas e gera os identificadores. Não reordene frases isoladamente. A divisão em épocas é editorial. Jó, salmos, profetas e cartas têm posições aproximadas. Evangelhos, Reis e Crônicas são lidos em séries paralelas para preservar a continuidade. A ordem de Apocalipse acompanha o livro, sem propor calendário escatológico.
+- progress.js implementa os critérios locais. main.js coordena câmera, interfaces, travessias e encerramento. route.js preserva o percurso original. scenes.js constrói caminhos, compõe cenários panorâmicos em trechos espelhados e desenha efeitos derivados das etapas conquistadas. sprites.js e effects.js preservam a arte animada de Origens. Os cenários gerados para este projeto estão em public. A síntese de áudio em sound.js é original. A licença da fonte Pixelify Sans acompanha o pacote.
+- journal.js apresenta o perfil, o histórico de capítulos atualmente marcados, as conquistas e o certificado. account.js administra OAuth, importação e sincronização. storage.js guarda cache por conta. cloud-model.js converte o estado para IDs estáveis. sync.js combina eventos e usa revisão condicional.
+- Origens mantém a chave local jornada:v2:origens, o ID GEN-ORIGINS, os cinco IDs originais, prêmios e posições. Os demais mundos usam JB-02 até JB-14. A conquista de um selo libera o mundo seguinte. A porcentagem é recalculada a partir dos capítulos. A última marcação por capítulo fica no JSON existente. Não foi necessária outra migration.
+- O service worker gerado pelo Vite guarda a aplicação e Origens. O atlas e os demais WebP entram no cache quando acessados. Para a primeira visita a um cenário é necessária rede. Os arquivos de instalação incluem manifesto e ícones. A instalação depende do navegador.
+- Consulte VALIDACAO.md para os comandos de teste e pendências.
