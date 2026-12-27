@@ -26,16 +26,60 @@ function pose(frame, walking, cheering, shine) {
    for(let i=0;i<xs.length;i+=2)box(color,xs[i],y,xs[i+1]-xs[i],1)
   }
  }
- const stride=[0,3,5,3,0,-3,-5,-3][frame]
- const bob=walking?Math.abs(stride)>>1:frame>=4?1:0
+ if(walking){
+  // Side gait. The planted foot travels backwards at ground speed.
+  const stride=[8,4,0,-4,-8,-5,0,5]
+  const bob=[0,1,2,1,0,1,2,1][frame]
+  function shoe(phase,far){
+   const x=stride[phase], h=[0,0,0,0,1,5,6,3][phase]
+   const bend=[0,1,2,2,3,6,7,6][phase]
+   shape(ink,-4,41-bob,1,40-bob,bend+1,48,x+2,56-h,x-2,56-h,bend-4,49)
+   c.save(); c.translate(x,54-h)
+   shape(ink,-5,0,3,0,6,4,10,5,11,9,9,10,-5,10)
+   shape(far?'#ae411a':orange,-4,1,2,1,5,5,9,6,9,7,-4,7)
+   const w=far?'#b1a4ab':white
+   box(w,-4,7,13,1);box(w,-3,3,2,3);box(w,-1,5,2,1);box(w,1,4,2,1)
+   box(ink,1,2,3,1);box(ink,3,4,2,1)
+   c.restore()
+  }
+  shoe((frame+4)%8,true)
+  shoe(frame,false)
+  c.translate(0,-bob)
+  const swing=[-7,-5,0,5,7,5,0,-5][frame]
+  function glove(x,y,far){
+    shape(ink,x-5,y-2,x-2,y-5,x+3,y-5,x+5,y-2,x+5,y+2,x+2,y+4,x-3,y+4,x-5,y+2)
+    box(far?'#afa6bc':white,x-3,y-3,6,5)
+    box(white,x+2,y-2,2,3);box('#ac9fb1',x-2,y+1,5,2)
+    box(ink,x+1,y-1,2,1)
+  }
+  glove(11-swing,37,true)
+  // Orange frame, swept flame and a single visible lens.
+  shape(ink,-6,9,-18,16,-18,38,-3,47,10,39,11,15,5,10)
+  shape(orange,-6,11,-16,17,-16,37,-3,45,8,38,9,15,5,12)
+  shape(ink,-6,15,-13,19,-13,35,-3,42,7,37,7,18)
+  const tip=[-13,-14,-16,-15,-13,-12,-11,-12][frame]
+  shape(ink,tip,1,-5,2,3,6,8,12,10,18,12,14,16,22,18,30,14,38,6,43,-4,45,-12,39,-14,27,-11,19,-9,23,-5,15,-7,8)
+  shape(orange,tip+4,3,-4,5,2,8,6,13,10,23,12,19,15,25,16,30,13,36,5,41,-4,43,-10,38,-12,29,-11,24,-9,27,-3,16,-5,8)
+  shape(gold,-6,7,0,11,4,18,2,25,8,21,14,29,12,35,3,40,-7,38,-9,31,-6,33,-1,18)
+  shape(orange,4,23,14,23,15,32,12,36,5,35)
+  shape(ink,5,30,16,29,13,34,10,34)
+  shape(white,8,31,15,30,12,33,10,33)
+  shape(ink,-11,22,6,21,7,25,-11,25)
+  shape(ink,2,21,5,19,17,19,19,21,17,28,15,29,7,29,4,27)
+  shape('#282335',5,22,16,21,15,27,8,27)
+  shape(shine?white:'#736c80',11,22,14,22,10,27,7,27)
+  box('#ffbf3c',-9,23,2,1)
+  const hand=swing-2, high=40-Math.abs(swing)
+  shape(ink,-9,31,-4,29,hand+1,high-2,hand-1,high+3,-9,37)
+  glove(hand,high,false)
+  poses.set(key,sprite)
+  return sprite
+ }
+ const bob=frame>=4?1:0
  for(const side of [-1,1]){
   c.save()
   c.scale(side,1)
-  const foot=walking?side*stride:0
-  const lift=walking?Math.max(0,side*[4,3,0,-3,-4,-3,0,3][frame]):0
-  shape(ink,2,40,6,40,8+foot,56-lift,4+foot,56-lift)
-  c.translate(foot,-lift)
-  if(walking && side===-1){ c.translate(14,0); c.scale(-1,1) }
+  shape(ink,2,40,6,40,8,56,4,56)
   shape(ink,2,52,10,52,12,56,16,58,17,62,15,64,2,64,1,62)
   shape(orange,3,53,9,53,11,57,15,59,15,61,3,61)
   box(white,3,61,12,1)
