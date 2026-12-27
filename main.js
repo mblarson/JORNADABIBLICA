@@ -279,7 +279,7 @@ function frame(now){
  road(c,position,Math.max(0,Math.floor((left-195)/step)),Math.min(stops.length-1,Math.ceil((left+w/s)/step)),state.unlocked)
  }
  stops.forEach((v,i)=>marker(c,...position(v),game.earned(i)||i===index&&!delta,i===index&&!delta,i<=state.unlocked))
- pilgrim(c,x,y-(age<1.3&&!prefs.reduce?Math.abs(Math.sin(age*7))*42:0),time,delta,dir)
+ pilgrim(c,x,y-(age<1.3&&!prefs.reduce?Math.abs(Math.sin(age*7))*42:0),time,delta,dir,age<1.3&&!prefs.reduce)
  if(panel.open){
   c.fillStyle='#723f2a';c.fillRect(x+10,y-70,55,42)
   c.fillStyle='#ffefa7';c.fillRect(x+13,y-68,49,36)

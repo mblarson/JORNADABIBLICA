@@ -1,16 +1,13 @@
+import {drawPenteca} from './penteca'
 const colors={k:'#261b2b',b:'#82422b',o:'#ca6934',y:'#ffc04d',w:'#fff5ca',s:'#ffb677',r:'#bb3025',a:'#ff5126',d:'#213965',l:'#418aca',g:'#8293a6'}
 function draw(c,rows,x,y,size){
  rows.forEach((row,j)=>[...row].forEach((v,i)=>{
  if(colors[v]){c.fillStyle=colors[v];c.fillRect(x+i*size,y+j*size,size,size)}
  }))
 }
-const hero=[
-'......kkkkkk','....kkwwwwwwkk','...kwwyyyyyywwk','..kwyyoooooyywk','..kyookkkkkkkkk...kkk','..kybkbbbssswwk..kyoyk','.kyoakbbssksksk..kokyk','.kyobkbbswksksk...kbk','..kkkbbbswwsswk...kyk','.kookraabwwwwwk...kyk','kyyobkrrabwwwk....kyk','kooobkdaarkkk....kssk','kyyybkdlllyllkkkksysk','kooybkdlddllllllkkbk','kbbbkardddkkkkkk..kok','.kkkraardlllyk....kok','...kaarrddlllk....kok','..karrbkddddddk...kbk','.krrrbkkkkkkkkk...kbk','.kkkkk............kkk']
-export function pilgrim(c,x,y,t,walk,dir){
+export function pilgrim(c,x,y,t,walk,dir,cheer=false){
  c.save();c.translate(Math.round(x),Math.round(y));c.scale(dir,1)
- const step=walk?Math.sin(13*t):0
- for(let i of [-1,1])draw(c,['kbbbk','kbookk','kkkkkk'],i*(14+Math.round(step*3)*4)-14,-15,6)
- draw(c,hero,-58,-128-(walk?Math.round(Math.abs(step))*6:Math.round(Math.sin(t*3))*2),6)
+ drawPenteca(c,t,walk,cheer)
  draw(c,['kyyyyyyyk','.kywwwyk','..kyyyk','...kyk','....k'],-24,-180+Math.round(5*Math.sin(t*4)),5)
  c.restore()
 }
