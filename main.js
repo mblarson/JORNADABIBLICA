@@ -16,13 +16,20 @@ art.src=import.meta.env.BASE_URL+'origens.png'
 
 import {account} from './account'
 import {journey} from './progress'
-import {mountProgress} from './journey-progress'
 import {effects,seal} from './effects'
 
 
 async function startGame(){
-const stores=await account(restore)
-if(!stores)return
+const opening=window.openingScreen
+opening.advance(25,'Carregando o cenário…')
+await art.decode()
+opening.advance(85,'Verificando sua sessão…')
+const stores=await account(restore,opening.finish)
+if(!stores){
+ await opening.finish()
+ if(!$('#account').open)$('#account').showModal()
+ return
+}
 const games=worlds.map((world,i)=>({...journey(world,stores[i]),world}))
 let wi=0,game=games[0],state=game.state,stages=worlds[0].stages
 let {position,stops,trail,width}=route(worlds[0])
@@ -30,8 +37,6 @@ let overview=false,selected=0,cross=null,zoom=1,pan=[0,0],skip=false,sceneId=0
 const earnedWorld=i=>games[i].state.rewards.includes(worlds[i].seal)
 const unlocked=()=>{const first=worlds.findIndex((_,i)=>!earnedWorld(i));return first<0?13:first}
 const total=()=>games.reduce((n,g)=>n+g.state.read.length,0)
-const chapterCount=worlds.reduce((sum,world)=>sum+Object.keys(world.keys).length,0)
-const showProgress=mountProgress(document.querySelectorAll('.journey-progress'),chapterCount)
 const lastWorld=()=>games.reduce((a,g,i)=>i<=unlocked()&&(g.state.last||0)>(games[a].state.last||0)?i:a,0)
 $('#accountTab').onclick=()=>$('#player').click()
 $('#player').onkeydown=e=>{if(['Enter',' '].includes(e.key))$('#player').click()}
@@ -68,7 +73,7 @@ resize()
 window.onresize=resize
 function milestones(){
  const first=games[0]
- const reached=[25,50,75,100].filter(x=>total()*100>=chapterCount*x&&!first.state.rewards.includes('bible-'+x))
+ const reached=[25,50,75,100].filter(x=>total()*100>=1189*x&&!first.state.rewards.includes('bible-'+x))
  if(reached.length){
   first.state.rewards.push(...reached.map(x=>'bible-'+x))
   first.save()
@@ -77,10 +82,9 @@ function milestones(){
 }
 function hud(){
  milestones()
- showProgress(total(),prefs.reduce)
  $('#worldNo').textContent=overview?'JORNADA':'MUNDO '+String(wi+1).padStart(2,'0')
  $('#region').textContent=overview?'Bíblia':worlds[wi].title
- $('#total').textContent=overview?'':state.percent+'%'
+ $('#total').textContent=overview?Math.floor(total()*100/1189)+'%':state.percent+'%'
  $('#skip').hidden=!(cross||busy())
  $('#medal').hidden=overview||!earnedWorld(wi)
  $('#reset').hidden=overview
@@ -89,7 +93,7 @@ function hud(){
  if(overview){
   $('#ref').textContent='MUNDO '+(selected+1)+' · '+(selected<=unlocked()?'ENTRAR':'BLOQUEADO')
   $('strong').textContent=worlds[selected].title
-  $('section').textContent=''
+  $('section').textContent=total()+' / 1.189 capítulos'
   $('#read').disabled=!!cross||selected>unlocked()
   $('#prev').disabled=!!cross||selected===0
   $('#next').disabled=!!cross||selected===13
@@ -116,7 +120,7 @@ function updatePanel(){
  const list=stages[index].chapters,n=game.count(list)
  const percent=Math.round(n/list.length*100)
  $('.meter span').style.width=percent+'%'
- $('#summary').textContent='Etapa · '+n+' de '+list.length+' capítulos · '+percent+'%'
+ $('#summary').textContent=n+' de '+list.length+' capítulos · '+percent+'%'
  $('#finish').disabled=!game.ready(index)
  $('#finish').textContent=game.earned(index)?'Concluir revisão':'Finalizar etapa'
  hud()
@@ -473,7 +477,7 @@ function showAward(fresh){
  award.showModal()
 }
 async function ending(){
- if(total()!==chapterCount||!worlds.every((_,i)=>earnedWorld(i))){
+ if(total()!==1189||!worlds.every((_,i)=>earnedWorld(i))){
   const i=games.findIndex(g=>g.state.read.length!==Object.keys(g.world.keys).length||!earnedWorld(g.world.i))
   const j=worlds[i].stages.findIndex((_,j)=>!games[i].ready(j)||!games[i].earned(j))
   await enter(i,j);return
@@ -499,10 +503,10 @@ async function ending(){
  if(!dialog.open)return
  chime(2);certificate(games)
 }
-art.decode().then(()=>requestAnimationFrame(frame))
+requestAnimationFrame(frame)
 
 }
-startGame()
+startGame().catch(error=>{console.error(error);window.openingScreen.problem()})
 if(import.meta.env.PROD&&location.protocol!=='file:'&&'serviceWorker' in navigator){
  navigator.serviceWorker.register('/sw.js').catch(()=>console.warn('Cache offline indisponível'))
 }

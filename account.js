@@ -13,12 +13,11 @@ function configured(){
  if(!url||!key||!url.startsWith('https://')||!key.startsWith('sb_publishable_')||key.includes('REPLACE_ME'))return false
  try{return new URL(url).origin===url.replace(/\/$/,'')}catch{return false}
 }
-export async function account(apply){
+export async function account(apply,beforeUnlock){
  const guests=worlds.map(w=>w.i?localStore(w.id,warn):guest)
  const dialog=$('#account')
  document.body.classList.add('locked')
  dialog.oncancel=e=>e.preventDefault()
- dialog.showModal()
  const retry=message=>{
   status(message)
   const button=$('#login')
@@ -112,6 +111,7 @@ export async function account(apply){
   $('#logout').onclick=()=>client.auth.signOut({scope:'local'})
   return
  }
+ await beforeUnlock()
  if(!active)return
  dialog.close()
  dialog.oncancel=null
